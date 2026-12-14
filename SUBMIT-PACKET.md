@@ -1,8 +1,11 @@
 # Merry Shipmas — RainReady submit packet
 
-Status 14 Dec 2026: entry built + tested + public repo live. NOT submitted yet:
-registration, Agentverse hosting, peer gate, and final submit need the live
-browser (parent agent). Do these in order; indexing takes 8–24h, start today.
+Status 14 Dec 2026: entry built + tested + public repo live. Accounts made
+(Builder Nº2096 @jakeward), agent rainready-flood-scout live Active/Hosted on
+Agentverse (agent1qgykewsfujvtj28tu5umv52vhsepzvwhklnpu3hly7g6lrpw2zt55ke8nkj,
+Jakarta test HIGH 61.3/100), companion URL live + verified 200 (see below).
+NOT final-submitted: peer gate 2/2/1 (gallery opens 16 Dec) then submit
+before 20 Dec 14:59 WIB, only on fadli's word.
 
 ## Verified rules (merryshipmas.com/rules + /challenges, read 14 Dec 2026)
 
@@ -21,10 +24,10 @@ browser (parent agent). Do these in order; indexing takes 8–24h, start today.
 - Name: RainReady — flood & rain scout
 - Example prompt: `Check rain and flood risk in Jakarta tonight`
 - Repo: https://github.com/bangfadli121-arch/rainready-flood-scout
-- Companion page: index.html in repo (GitHub Pages returned 404 on 14 Dec —
-  enable Pages in repo Settings → Pages → deploy from main, then verify
-  https://bangfadli121-arch.github.io/rainready-flood-scout/ returns 200;
-  or deploy the same file to Vercel Hobby)
+- Companion page LIVE + verified 200 on 14 Dec 2026:
+  https://bangfadli121-arch.github.io/rainready-flood-scout/
+  (GitHub Pages enabled via API, main /, build "built"; index.html carries
+  the live agent address; repo homepage points here)
 - Tests: 5/5 pass. Live Jakarta check 14 Dec: HIGH 62/100, wet from 13:00.
 
 ## Browser steps (parent)
