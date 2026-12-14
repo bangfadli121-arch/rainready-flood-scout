@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RainReady — hire a flood & rain scout agent</title>
+<meta name="description" content="RainReady is a Fetch.ai / ASI:One specialist agent that scouts live rain and flood risk for any city in seconds.">
+<style>
+  :root{--bg:#07131f;--card:#0d2136;--ink:#eaf4ff;--muted:#9db8d2;--accent:#38bdf8;--warn:#fbbf24;--bad:#f87171;--ok:#34d399}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#164e7a,var(--bg));color:var(--ink)}
+  main{max-width:880px;margin:0 auto;padding:32px 18px 64px}
+  h1{font-size:clamp(34px,6vw,56px);margin:8px 0 6px;line-height:1.05}
+  .tag{color:var(--muted);font-size:18px;max-width:640px}
+  .badge{display:inline-block;background:#0b2f4a;border:1px solid #1d5b86;color:#bae6fd;border-radius:999px;padding:5px 12px;font-size:13px}
+  .card{background:var(--card);border:1px solid #1c3d5c;border-radius:18px;padding:20px;margin-top:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input{flex:1;min-width:220px;padding:14px 16px;border-radius:12px;border:1px solid #2b557d;background:#081a2c;color:var(--ink);font-size:17px}
+  button{padding:14px 22px;border:0;border-radius:12px;background:var(--accent);color:#04263b;font-weight:800;font-size:16px;cursor:pointer}
+  button:disabled{opacity:.6}
+  .chips{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#102c47;color:#cfe8ff;border:1px solid #24507a;padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px}
+  #result{white-space:pre-wrap;line-height:1.55;font-size:16px;display:none}
+  .score{font-size:44px;font-weight:900}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+  .grid .card{margin-top:0}
+  a{color:#7dd3fc} .small{color:var(--muted);font-size:14px}
+  code{background:#081a2c;padding:2px 7px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">Merry Shipmas 2026 · Fetch.ai — Get your agent hired</span>
+  <h1>🌧️ RainReady</h1>
+  <p class="tag">Hire a specialist agent that scouts <strong>live rain &amp; flood risk</strong> for any city in seconds — verdict, driest departure window, and a do-now checklist. Built for people who plan their day around tropical downpours.</p>
+
+  <section class="card" aria-label="Try RainReady live">
+    <form id="f">
+      <input id="city" value="Jakarta" aria-label="City" autocomplete="off">
+      <button id="go" type="submit">Scout my city</button>
+    </form>
+    <div class="chips">
+      <button class="chip" data-city="Jakarta">Jakarta</button>
+      <button class="chip" data-city="Surabaya">Surabaya</button>
+      <button class="chip" data-city="London">London</button>
+      <button class="chip" data-city="Singapore">Singapore</button>
+      <button class="chip" data-city="São Paulo">São Paulo</button>
+    </div>
+    <div id="result" role="status"></div>
+    <p class="small">Live data: Open-Meteo (no key, no login). Same engine as the ASI:One agent.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Hire it in ASI:One</h2>
+      <p>Example prompt:</p>
+      <p><code>Check rain and flood risk in Jakarta tonight</code></p>
+      <p class="small" id="agent-link">Agent handle link is added here once Agentverse indexing completes.</p>
+    </section>
+    <section class="card">
+      <h2>Why it wins the 30-second check</h2>
+      <ul>
+        <li>Immediate acknowledgement, structured reply &lt; 20s</li>
+        <li>Real external API call on every hire — never canned</li>
+        <li>Transparent risk score + driest departure window</li>
+        <li>Remembers your city for follow-ups</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Ship log</h2>
+      <ul>
+        <li><strong>v1 · 14 Dec:</strong> live scout engine + agent + this page</li>
+        <li><strong>v2:</strong> peer-feedback fix (logged after testing)</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const CHECK={
+ LOW:["No umbrella needed for most trips.","Keep phone charged anyway; conditions can shift."],
+ MODERATE:["Bring a compact umbrella or rain jacket.","Waterproof your bag's electronics pocket.","Add 15 minutes to trips through low-lying streets."],
+ HIGH:["Rain jacket + umbrella; expect standing water on low streets.","Move documents/electronics up high; charge power bank.","Avoid underpasses and riverbank roads; add 30+ minutes.","Check on neighbours in flood-prone spots before dark."],
+ SEVERE:["Delay non-essential trips; heavy rain can flood streets fast.","Move valuables/documents to the highest floor now.","Charge phones + power bank, fill drinking water, prep a go-bag.","Never drive or walk through moving floodwater."]};
+const band=s=>s<20?"LOW":s<45?"MODERATE":s<70?"HIGH":"SEVERE";
+async function scout(city){
+  const out=$("#result"); out.style.display="block"; out.textContent="Scouting live forecast…";
+  $("#go").disabled=true;
+  try{
+    const g=await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name="+encodeURIComponent(city))).json();
+    if(!g.results||!g.results.length){out.textContent=`Couldn't find "${city}". Try Jakarta, London, or São Paulo.`;return;}
+    const p=g.results[0];
+    const qs=new URLSearchParams({latitude:p.latitude,longitude:p.longitude,timezone:"auto",forecast_days:3,
+      current:"temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
+      hourly:"precipitation_probability,precipitation,weather_code"});
+    const f=await (await fetch("https://api.open-meteo.com/v1/forecast?"+qs)).json();
+    const times=f.hourly.time, probs=f.hourly.precipitation_probability, mms=f.hourly.precipitation, codes=f.hourly.weather_code;
+    let start=times.findIndex(t=>t>=f.current.time.slice(0,13)); if(start<0)start=0;
+    const win=[]; for(let i=start;i<Math.min(start+12,times.length);i++)win.push({t:times[i],prob:probs[i]||0,mm:mms[i]||0,code:codes[i]});
+    const maxProb=Math.max(...win.map(h=>h.prob)), total=win.reduce((a,h)=>a+h.mm,0), peak=Math.max(...win.map(h=>h.mm));
+    const storm=win.some(h=>[95,96,99].includes(h.code));
+    let score=Math.min(100,Math.round((maxProb*0.55+Math.min(total,40)*0.9+Math.min(peak,15)*1.2+(storm?12:0))*10)/10);
+    let best=null; for(let i=0;i<win.length-1;i++){const c=win[i].prob+win[i+1].prob+(win[i].mm+win[i+1].mm)*8; if(!best||c<best.c)best={c,a:win[i],b:win[i+1]};}
+    const wet=win.find(h=>h.prob>=50||h.mm>=1);
+    const b=band(score), color=b==="LOW"?"var(--ok)":b==="MODERATE"?"var(--warn)":"var(--bad)";
+    out.innerHTML=`<span class="score" style="color:${color}">${b} ${score}/100</span>\n`+
+      `${p.name}${p.admin1?", "+p.admin1:""}, ${p.country} · ${f.current.time.slice(11,16)} local · ${f.current.temperature_2m}°C, humidity ${f.current.relative_humidity_2m}%, wind ${f.current.wind_speed_10m} km/h\n`+
+      `Next 12h: rain chance up to ${maxProb}%, ${total.toFixed(1)} mm total, peak ${peak.toFixed(1)} mm/hour${storm?" · thunderstorm expected":""}\n`+
+      (wet?`First likely-wet hour: ${wet.t.slice(11,16)}\n`:"")+
+      (best?`Driest departure window: ${best.a.t.slice(11,16)}–${best.b.t.slice(11,16)} (rain chance ≤ ${Math.max(best.a.prob,best.b.prob)}%)\n`:"")+
+      `Hourly: ${win.slice(0,8).map(h=>`${h.t.slice(11,16)} ${h.prob}%/${h.mm.toFixed(1)}mm`).join(" · ")}\n\nDo now:\n`+
+      CHECK[b].map(x=>"- "+x).join("\n");
+  }catch(e){ out.textContent="Live weather source timed out — try again in a few seconds."; }
+  finally{ $("#go").disabled=false; }
+}
+$("#f").addEventListener("submit",e=>{e.preventDefault();scout($("#city").value.trim()||"Jakarta");});
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{$("#city").value=c.dataset.city;scout(c.dataset.city);}));
+scout("Jakarta");
+</script>
+</body>
+</html>
